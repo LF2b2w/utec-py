@@ -122,10 +122,17 @@ class BaseDevice:
 
     @property
     def available(self) -> bool:
-        """Indicate if the device is available."""
+        """Indicate if the device is available.
+
+        A missing or unrecognized ``st.healthCheck.status`` (e.g. the field
+        is simply absent from an otherwise-successful poll) is treated as
+        available rather than unavailable, so a stale/incomplete health
+        report doesn't discard the device's last-known state. Only an
+        explicit "Offline" report marks the device unavailable.
+        """
         if not self._state_data:
             return False
-        return self._get_state_value("st.healthCheck", "status") == "Online"
+        return self._get_state_value("st.healthCheck", "status") != "Offline"
 
     @property
     def attributes(self) -> Dict[str, Any]:
